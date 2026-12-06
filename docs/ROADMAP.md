@@ -36,9 +36,17 @@
 | 競品分析 | 部分 | 目前以語意相似比對已蒐集資料；需要專門的競品搜尋 |
 | Product Hunt、Reddit | 未開始 | 需先取得授權（見 DATA_SOURCES.md） |
 
+## Agent Integration（2026-12 完成）
+
+- [x] 唯讀 Agent API `/api/agent/v1`（14 個端點、Token、Rate Limit、唯讀交易、白名單投影）
+- [x] radar-intelligence Skill（Copilot、Claude Code、Codex），標準函式庫 CLI 與 stdio MCP Server
+- [x] Agent 整合頁、繁體中文說明中心；機會／痛點／訊號頁的核心結論與資訊階層
+- [ ] 遠端 MCP 傳輸（Streamable HTTP），讓雲端 Agent 不必在自己的環境執行 Python
+- [ ] 多 Token 的用量統計與個別撤銷介面
+
 ## P2 — Platform Expansion
 
-多使用者帳號與權限、Custom Research Agents、進階市場分析、Team Workspace、公開分享、外部 API／MCP Server、完整通知系統。
+多使用者帳號與權限、Custom Research Agents、進階市場分析、Team Workspace、公開分享、寫入型 Agent 工具（需明確授權）、完整通知系統。
 
 ## 已知限制
 

@@ -46,6 +46,17 @@ class Settings(BaseSettings):
 
     # Protects POST /api/internal/tick (used by Cloud Scheduler when no long-running worker exists).
     internal_token: SecretStr | None = None
+
+    # Agent API (/api/agent/v1): read-only access for AI agents (Skill CLI, MCP server).
+    # Comma-separated bearer tokens (several allow rotation). Without tokens the Agent API is open in
+    # development and refuses to serve when RADAR_ENV=production.
+    agent_api_tokens: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("RADAR_AGENT_API_TOKENS", "RADAR_AGENT_API_TOKEN")
+    )
+    agent_rate_limit_per_minute: int = 120
+    agent_statement_timeout_ms: int = 8000
+    # Serve only /api/agent/v1 and /api/health (a public, read-only deployment of the same image).
+    agent_only: bool = False
     # Run the worker loop inside the API process (single-process local runs).
     embedded_worker: bool = False
     worker_poll_seconds: float = 5.0
@@ -84,6 +95,11 @@ class Settings(BaseSettings):
     def user_agent(self) -> str:
         suffix = f"; +{self.contact_url}" if self.contact_url else ""
         return f"Radar/{self.version} (self-hosted market research{suffix})"
+
+    def agent_tokens(self) -> list[str]:
+        if self.agent_api_tokens is None:
+            return []
+        return [t.strip() for t in self.agent_api_tokens.get_secret_value().split(",") if t.strip()]
 
     def configured_secrets(self) -> dict[str, bool]:
         return {

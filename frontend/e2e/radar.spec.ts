@@ -71,6 +71,18 @@ test("4. search, filter and inspect signals with the keyboard", async ({ page })
   await expect(page).toHaveURL(/q=model/);
   await expect(page.getByText(/已包含語意相近的結果/)).toBeVisible();
 
+  // Secondary filters stay folded until needed; an active one keeps the panel open and is counted.
+  await expect(page.getByLabel("從")).toHaveCount(0);
+  await page.getByRole("button", { name: /更多篩選/ }).click();
+  await page.getByRole("checkbox", { name: "只看收藏" }).click();
+  await expect(page).toHaveURL(/bookmarked=1/);
+  await expect(page.getByRole("checkbox", { name: "只看收藏" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "更多篩選（1）" })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("checkbox", { name: "只看收藏" }).click();
+  await expect(page).not.toHaveURL(/bookmarked=1/);
+  await expect(page.getByRole("checkbox", { name: "只看收藏" })).not.toBeChecked();
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+
   await page.getByRole("radio", { name: "分割" }).click();
   await page.locator("body").press("j");
   await expect(page.getByRole("link", { name: "查看原始來源" })).toBeVisible();
@@ -84,6 +96,11 @@ test("5. opportunities trace back to original evidence", async ({ page }) => {
   await expect(first).toBeVisible();
   await first.click();
   await expect(page.getByText("機會分數")).toBeVisible();
+  // The core conclusion comes first: confidence verdict, independence of the evidence, a verbatim quote.
+  const conclusion = page.getByRole("region", { name: "核心結論" });
+  await expect(conclusion).toBeVisible();
+  await expect(conclusion).toContainText(/需求證據 \d+ 則，來自 \d+ 位獨立作者、\d+ 個來源/);
+  await expect(conclusion.locator("blockquote")).toBeVisible();
   await page.getByRole("tab", { name: /證據/ }).click();
   const evidenceLinks = page.getByRole("tabpanel").getByRole("link");
   await expect(evidenceLinks.first()).toBeVisible();
@@ -160,7 +177,7 @@ test("9. dark and light themes both pass accessibility checks", async ({ page })
 
 test("10. mobile layout has no horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/", "/signals", "/opportunities", "/sources"]) {
+  for (const path of ["/", "/signals", "/opportunities", "/sources", "/integrations", "/help"]) {
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -168,4 +185,46 @@ test("10. mobile layout has no horizontal scroll", async ({ page }) => {
   }
   await page.getByRole("button", { name: "開啟選單" }).click();
   await expect(page.getByRole("navigation", { name: "主要導覽" })).toBeVisible();
+});
+
+test("11. agent integration page explains setup and tests the read-only Agent API", async ({ page }) => {
+  await page.goto("/integrations");
+  await expect(page.getByRole("heading", { name: "Agent 整合", level: 1 })).toBeVisible();
+  await expect(page.getByText("唯讀（資料庫層級）")).toBeVisible();
+  await expect(page.getByText(/未設定 Token/)).toBeVisible();
+
+  await page.getByRole("button", { name: "測試 Agent API" }).click();
+  await expect(page.getByText(/Agent API 正常回應/)).toBeVisible();
+  await expect(page.getByText(/測試用錄製資料/)).toBeVisible();
+
+  // Client choice is part of the URL and switches both the install and MCP instructions.
+  await page.getByRole("tablist", { name: "選擇 Agent（安裝）" }).getByRole("tab", { name: "Codex" }).click();
+  await expect(page).toHaveURL(/client=codex/);
+  await expect(page.getByText("install.py --target agents").first()).toBeVisible();
+  await expect(page.getByText(/codex mcp add radar/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "複製安裝指令" }).first()).toBeVisible();
+
+  const tools = page.getByRole("region", { name: "可用工具" });
+  for (const tool of ["search_opportunities", "get_opportunity_evidence", "get_market_trends", "get_source_status"]) {
+    await expect(tools.getByText(tool, { exact: true })).toBeVisible();
+  }
+  await page.getByRole("navigation", { name: "本頁導覽" }).getByRole("link", { name: "安全與限制" }).click();
+  await expect(page).toHaveURL(/#security$/);
+  await expectNoSeriousA11yViolations(page, "agent integration");
+});
+
+test("12. help center explains scores, confidence and agents in Traditional Chinese", async ({ page }) => {
+  await page.goto("/help");
+  await expect(page.getByRole("heading", { name: "說明中心", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "本頁導覽" }).getByRole("link", { name: "分數與可信度" }).click();
+  await expect(page).toHaveURL(/#scoring$/);
+  const scoring = page.getByRole("region", { name: "分數與證據可信度" });
+  await expect(scoring.getByRole("cell", { name: "需求證據" })).toBeVisible();
+  await expect(scoring.getByRole("cell", { name: "25%" })).toBeVisible();
+  await page.getByText("我的研究筆記會被 AI Agent 讀到嗎？").click();
+  await expect(page.getByText(/Agent API 不回傳研究筆記/)).toBeVisible();
+  await page.getByRole("region", { name: "Agent 整合" }).getByRole("link", { name: "Agent 整合" }).click();
+  await expect(page).toHaveURL(/\/integrations$/);
+  await page.goto("/help");
+  await expectNoSeriousA11yViolations(page, "help center");
 });

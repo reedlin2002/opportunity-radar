@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { Activity, BookmarkPlus, ChevronLeft, ChevronRight, Columns2, Crosshair, List, Rows3, SearchX } from "lucide-react";
+import { Activity, BookmarkPlus, ChevronLeft, ChevronRight, Columns2, Crosshair, List, Rows3, SearchX, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookmarkButton, EmptyState, ErrorState, LoadingRows, Metrics, PageHeader, SourceLabel, TimeAgo } from "@/components/common";
 import { Badge, Button, Dialog, DialogContent, Input, Segmented, Select } from "@/components/ui";
@@ -63,6 +63,7 @@ export default function SignalsPage() {
   const [saved, setSaved] = useState<SavedView[]>(loadSaved);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const page = Number(f.page) || 1;
@@ -148,6 +149,8 @@ export default function SignalsPage() {
   const table = useReactTable({ data: items, columns, getCoreRowModel: getCoreRowModel(), getRowId: (row) => String(row.id) });
 
   const activeFilters = [f.type, f.source, f.region, f.topic, f.from, f.to, f.bookmarked, f.dups].filter(Boolean).length;
+  const secondaryActive = [f.from, f.to, f.bookmarked, f.dups].filter(Boolean).length;
+  const showMore = moreOpen || secondaryActive > 0;
   const view = f.view as "table" | "list" | "split";
 
   const saveView = () => {
@@ -261,49 +264,63 @@ export default function SignalsPage() {
             <option key={key} value={key}>{label}</option>
           ))}
         </Select>
-        <div className="flex items-center gap-1">
-          <label htmlFor="f-from" className="text-[12.5px] text-fg-2">從</label>
-          <Input id="f-from" type="date" className="w-[136px]" value={f.from} onChange={(e) => setF({ from: e.target.value })} />
-          <label htmlFor="f-to" className="text-[12.5px] text-fg-2">至</label>
-          <Input id="f-to" type="date" className="w-[136px]" value={f.to} onChange={(e) => setF({ to: e.target.value })} />
-        </div>
         <label className="sr-only" htmlFor="f-sort">排序</label>
         <Select id="f-sort" value={f.sort} onChange={(e) => setF({ sort: e.target.value })}>
           <option value="recent">最新</option>
           <option value="relevance" disabled={!f.q}>相關性</option>
           <option value="engagement">互動熱度</option>
         </Select>
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] text-fg-2">
-          <input type="checkbox" className="accent-[var(--accent)]" checked={f.bookmarked === "1"} onChange={(e) => setF({ bookmarked: e.target.checked ? "1" : "" })} />
-          只看收藏
-        </label>
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] text-fg-2">
-          <input type="checkbox" className="accent-[var(--accent)]" checked={f.dups === "1"} onChange={(e) => setF({ dups: e.target.checked ? "1" : "" })} />
-          顯示重複
-        </label>
-        <div className="flex items-center gap-1">
-          <label className="sr-only" htmlFor="saved-views">已存檢視</label>
-          <Select
-            id="saved-views"
-            value=""
-            onChange={(e) => {
-              const view = saved.find((v) => v.name === e.target.value);
-              if (view) {
-                setSearch(view.params.q ?? "");
-                setF({ ...DEFAULTS, ...view.params } as Filters);
-              }
-            }}
-          >
-            <option value="">已存檢視（{saved.length}）</option>
-            {saved.map((v) => (
-              <option key={v.name} value={v.name}>{v.name}</option>
-            ))}
-          </Select>
-          <Button type="button" size="md" variant="ghost" onClick={() => setSaveOpen(true)} aria-label="儲存目前的篩選為檢視">
-            <BookmarkPlus size={15} aria-hidden />
-            <span className="hidden xl:inline">儲存檢視</span>
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={showMore}
+          aria-controls="more-filters"
+        >
+          <SlidersHorizontal size={15} aria-hidden />
+          更多篩選{secondaryActive ? `（${secondaryActive}）` : ""}
+        </Button>
+        {showMore && (
+          <div id="more-filters" className="flex basis-full flex-wrap items-end gap-2 border-t border-border pt-2">
+            <div className="flex items-center gap-1">
+              <label htmlFor="f-from" className="text-[12.5px] text-fg-2">從</label>
+              <Input id="f-from" type="date" className="w-[136px]" value={f.from} onChange={(e) => setF({ from: e.target.value })} />
+              <label htmlFor="f-to" className="text-[12.5px] text-fg-2">至</label>
+              <Input id="f-to" type="date" className="w-[136px]" value={f.to} onChange={(e) => setF({ to: e.target.value })} />
+            </div>
+            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] text-fg-2">
+              <input type="checkbox" className="accent-[var(--accent)]" checked={f.bookmarked === "1"} onChange={(e) => setF({ bookmarked: e.target.checked ? "1" : "" })} />
+              只看收藏
+            </label>
+            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] text-fg-2">
+              <input type="checkbox" className="accent-[var(--accent)]" checked={f.dups === "1"} onChange={(e) => setF({ dups: e.target.checked ? "1" : "" })} />
+              顯示重複
+            </label>
+            <div className="flex items-center gap-1">
+              <label className="sr-only" htmlFor="saved-views">已存檢視</label>
+              <Select
+                id="saved-views"
+                value=""
+                onChange={(e) => {
+                  const view = saved.find((v) => v.name === e.target.value);
+                  if (view) {
+                    setSearch(view.params.q ?? "");
+                    setF({ ...DEFAULTS, ...view.params } as Filters);
+                  }
+                }}
+              >
+                <option value="">已存檢視（{saved.length}）</option>
+                {saved.map((v) => (
+                  <option key={v.name} value={v.name}>{v.name}</option>
+                ))}
+              </Select>
+              <Button type="button" size="md" variant="ghost" onClick={() => setSaveOpen(true)} aria-label="儲存目前的篩選為檢視">
+                <BookmarkPlus size={15} aria-hidden />
+                <span className="hidden xl:inline">儲存檢視</span>
+              </Button>
+            </div>
+          </div>
+        )}
         {(activeFilters > 0 || f.q) && (
           <Button
             type="button"

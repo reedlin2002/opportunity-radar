@@ -55,7 +55,8 @@ flowchart TB
 | `ai` | `backend/radar/ai/` | LLM 與 Embedding Provider、Prompt、輸出 Schema、Prompt Injection 防護、用量與成本 |
 | `jobs` | `backend/radar/jobs/` | 佇列、排程、Worker 迴圈、工作處理器 |
 | `reports` | `backend/radar/reports.py` | 每日／每週／每月報告與 Product Brief 匯出 |
-| `api` | `backend/radar/api/` | REST 路由；回應 Schema 在 `schemas.py` |
+| `api` | `backend/radar/api/` | REST 路由；`serializers.py` 含 Agent API 的白名單投影；`agent.py` 是唯讀 Agent API；`trends.py` 是總覽與 Agent 共用的趨勢計算 |
+| Skill | `skills/radar-intelligence/` | 給 Copilot／Claude Code／Codex 的 Agent Skill、標準函式庫 CLI 與 MCP Server（Agent API 的用戶端） |
 | Web | `frontend/src/` | App Shell、各功能頁、元件、API 用戶端 |
 
 ## 技術決策
@@ -138,11 +139,18 @@ stateDiagram-v2
 | 匯入 | `POST /imports/markdown`、`POST /imports/url`、`POST /imports/startups`、`GET /imports` |
 | 設定 | `GET /settings`、`PUT /settings` |
 | 內部 | `POST /internal/tick`（需 `RADAR_INTERNAL_TOKEN`） |
+| 整合 | `GET /integrations`（Agent API 狀態，只回報 Token 是否設定） |
+| Agent（唯讀） | `GET /agent/v1/status`、`/meta`、`/signals`、`/signals/{id}`、`/pain-points`、`/pain-points/{id}`、`/opportunities`、`/opportunities/{id}`、`/opportunities/{id}/evidence`、`/opportunities/{id}/history`、`/opportunities/{id}/brief.md`、`/startups`、`/technologies`、`/trends` |
 
 FastAPI 自動文件：`http://localhost:8000/docs`。
 
+### Agent API
+
+`/api/agent/v1` 給 AI Agent（radar-intelligence Skill 的 CLI 與 MCP Server）使用，重用同一份資料與分析，只換成白名單投影：統一的 `{data, page, meta}` 回應、`data_mode`（live／fixture）、來源與分析方法標示、分數與證據可信度分開。每個請求在唯讀交易中執行，需要時以 Bearer Token 保護並限制頻率。`RADAR_AGENT_ONLY=true` 時同一個映像只提供 Agent API。詳見 [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md)。
+
 ## 安全邊界
 
+- **Agent API**：只有 GET、資料庫唯讀交易、`statement_timeout`、每用戶端 Rate Limit、可輪替的 Bearer Token；正式環境未設定 Token 時拒絕服務；不回傳研究筆記、工作區狀態、設定、錯誤與原始內容。
 - **單一使用者、本機優先**：P0 沒有帳號系統；Compose 只綁定 `127.0.0.1`。公開部署前必須放在 IAP、Cloud Run 驗證或反向代理驗證之後（見 [DEPLOYMENT.md](DEPLOYMENT.md)）。
 - **金鑰**：只存在後端環境變數；API 只回報「是否已設定」，不回傳金鑰。
 - **不可信內容**：外部文字只作為資料傳給 LLM，LLM 沒有工具可用、輸出必須通過 Schema；前端一律以純文字呈現外部內容（不使用 `dangerouslySetInnerHTML`）。

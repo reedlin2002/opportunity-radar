@@ -22,6 +22,8 @@ const ReportsPage = lazy(() => import("./features/reports/ReportsPage"));
 const WorkspacePage = lazy(() => import("./features/workspace/WorkspacePage"));
 const SourcesPage = lazy(() => import("./features/sources/SourcesPage"));
 const SettingsPage = lazy(() => import("./features/settings/SettingsPage"));
+const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage"));
+const HelpPage = lazy(() => import("./features/help/HelpPage"));
 const NotFoundPage = lazy(() => import("./features/NotFoundPage"));
 
 const queryClient = new QueryClient({
@@ -55,6 +57,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/workspace" element={<WorkspacePage />} />
                 <Route path="/sources" element={<SourcesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/integrations" element={<IntegrationsPage />} />
+                <Route path="/help" element={<HelpPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

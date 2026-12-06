@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from radar import db
-from radar.api import insights, signals, system, tracking
+from radar.api import agent, insights, signals, system, tracking
 from radar.config import get_settings
 from radar.jobs import scheduler
 
@@ -37,14 +38,17 @@ def configure_logging() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
-def create_app() -> FastAPI:
+def create_app(agent_only: bool | None = None) -> FastAPI:
+    """The full API, or with `agent_only` (RADAR_AGENT_ONLY) just the read-only Agent API and a health check."""
     settings = get_settings()
+    agent_only = settings.agent_only if agent_only is None else agent_only
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        with db.session_scope() as session:
-            scheduler.sync_catalog(session)
-        if settings.embedded_worker:
+        if not agent_only:  # an agent-only deployment may use a read-only database role
+            with db.session_scope() as session:
+                scheduler.sync_catalog(session)
+        if settings.embedded_worker and not agent_only:
             from radar.jobs.worker import start_background_worker
 
             worker = start_background_worker(settings.worker_poll_seconds)
@@ -61,6 +65,16 @@ def create_app() -> FastAPI:
     async def value_error(_: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
+    app.state.agent_limiter = agent.RateLimiter()
+    app.include_router(agent.router, prefix="/api")
+    if agent_only:
+        @app.get("/api/health")
+        def agent_health() -> dict[str, str]:
+            with db.session_scope() as session:
+                session.execute(text("SELECT 1"))
+            return {"status": "ok", "mode": "agent-only", "version": settings.version}
+
+        return app
     for router in (system.router, signals.router, insights.router, tracking.router):
         app.include_router(router, prefix="/api")
     return app

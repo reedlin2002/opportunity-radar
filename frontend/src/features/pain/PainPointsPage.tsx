@@ -94,14 +94,15 @@ export default function PainPointsPage() {
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-[13.5px]">
+          <table className="w-full min-w-[880px] text-left text-[13.5px]">
             <caption className="sr-only">痛點群組，依{f.sort === "mentions" ? "討論數" : "選擇的方式"}排序</caption>
             <thead className="border-y border-border bg-surface text-[12.5px] text-fg-2">
               <tr>
                 <th scope="col" className="px-3 py-2 pl-4 font-medium md:pl-6">問題</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">討論</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">獨立作者</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">來源</th>
-                <th scope="col" className="px-3 py-2 font-medium">首次／最近</th>
+                <th scope="col" className="px-3 py-2 font-medium">期間</th>
                 <th scope="col" className="px-3 py-2 font-medium">12 週趨勢</th>
                 <th scope="col" className="px-3 py-2 font-medium">變化</th>
               </tr>
@@ -113,7 +114,13 @@ export default function PainPointsPage() {
                     <Link to={`/pain-points/${c.id}`} className="line-clamp-2 font-medium break-words hover:text-accent">
                       {c.title}
                     </Link>
-                    <div className="mt-1 flex flex-wrap gap-1">
+                    {c.sample_quote && c.sample_quote !== c.title ? (
+                      <p className="mt-0.5 line-clamp-1 text-[12.5px] break-words text-fg-2">
+                        <span className="sr-only">代表引述：</span>「{c.sample_quote}」
+                      </p>
+                    ) : null}
+                    <div className="mt-1 flex flex-wrap items-center gap-1">
+                      {c.source_count >= 2 && <Badge tone="accent">跨 {c.source_count} 個來源</Badge>}
                       {c.categories.map((cat) => (
                         <Badge key={cat.key}>{cat.label}</Badge>
                       ))}
@@ -128,12 +135,14 @@ export default function PainPointsPage() {
                     </div>
                   </td>
                   <td className="tabular px-3 py-2.5 text-right align-top">{c.mention_count}</td>
+                  <td className="tabular px-3 py-2.5 text-right align-top">{c.author_count}</td>
                   <td className="tabular px-3 py-2.5 text-right align-top">{c.source_count}</td>
-                  <td className="px-3 py-2.5 align-top">
-                    <div className="flex flex-col">
-                      <TimeAgo iso={c.first_seen_at} />
-                      <TimeAgo iso={c.last_seen_at} />
-                    </div>
+                  <td className="px-3 py-2.5 align-top whitespace-nowrap">
+                    <span className="sr-only">首次出現</span>
+                    <TimeAgo iso={c.first_seen_at} />
+                    <span aria-hidden className="px-1 text-fg-3">–</span>
+                    <span className="sr-only">最近出現</span>
+                    <TimeAgo iso={c.last_seen_at} />
                   </td>
                   <td className="px-3 py-2.5 align-top">
                     <Sparkline values={c.weekly_counts.map((w) => w.count)} label={`最近 12 週每週討論數：${c.weekly_counts.map((w) => w.count).join("、")}`} />

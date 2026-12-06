@@ -238,7 +238,8 @@ def generate_now(session: Session, kind: str, now: datetime | None = None) -> Re
 # ---------------------------------------------------------------------------------------------------------
 
 
-def product_brief(session: Session, opp: Opportunity) -> str:
+def product_brief(session: Session, opp: Opportunity, include_notes: bool = True) -> str:
+    """Markdown brief. `include_notes=False` for the Agent API: research notes are the owner's private work."""
     rows = session.execute(
         select(OpportunityEvidence, Signal, DataSource.key)
         .join(Signal, Signal.id == OpportunityEvidence.signal_id).join(DataSource, DataSource.id == Signal.source_id)
@@ -247,7 +248,7 @@ def product_brief(session: Session, opp: Opportunity) -> str:
     score = session.scalars(select(OpportunityScore).where(OpportunityScore.opportunity_id == opp.id)
                             .order_by(OpportunityScore.id.desc()).limit(1)).first()
     notes = session.scalars(select(ResearchNote).where(ResearchNote.opportunity_id == opp.id)
-                            .order_by(ResearchNote.created_at)).all()
+                            .order_by(ResearchNote.created_at)).all() if include_notes else []
     cluster = session.get(PainPointCluster, opp.cluster_id) if opp.cluster_id else None
     demand = [(e, s, k) for e, s, k in rows if e.kind == "demand"]
     competition = [(e, s, k) for e, s, k in rows if e.kind == "competition"]

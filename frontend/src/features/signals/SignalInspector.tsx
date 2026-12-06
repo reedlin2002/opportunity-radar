@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ChevronRight, X } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { BookmarkButton, ErrorState, ExternalLink, LoadingRows, Metrics, SourceLabel, TimeAgo } from "@/components/common";
 import { Badge, IconButton } from "@/components/ui";
 import { api } from "@/lib/api";
-import { formatDateTime, formatPercent } from "@/lib/format";
+import { formatDateTime, formatPercent, metricSummary } from "@/lib/format";
 import { EVIDENCE_KINDS, REGION_LABELS, methodLabel } from "@/lib/labels";
 import type { SignalDetail } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -19,6 +21,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export function SignalInspector({ id, onClose, onSelect }: { id: number; onClose?: () => void; onSelect?: (id: number) => void }) {
   const query = useQuery({ queryKey: ["signal", id], queryFn: () => api<SignalDetail>(`/signals/${id}`) });
+  const [expanded, setExpanded] = useState(false);
   if (query.isLoading) return <LoadingRows rows={5} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   const s = query.data!;
@@ -51,40 +54,6 @@ export function SignalInspector({ id, onClose, onSelect }: { id: number; onClose
             這則內容含有疑似對 AI 下指令的文字。Radar 只把它當資料處理，不會送入 LLM 產生敘述。
           </p>
         )}
-        <div>
-          <ExternalLink href={s.url} className="text-[13.5px] font-medium">
-            查看原始來源
-          </ExternalLink>
-          {s.summary ? <p className="mt-2 text-[13.5px] whitespace-pre-line break-words text-fg-2">{s.summary}</p> : null}
-        </div>
-
-        <dl>
-          <Row label="作者">{s.author ?? "未知"}</Row>
-          <Row label="發布時間">{formatDateTime(s.published_at)}</Row>
-          <Row label="取得時間">{formatDateTime(s.fetched_at)}</Row>
-          <Row label="地區">{REGION_LABELS[s.region] ?? s.region}</Row>
-          <Row label="互動">
-            <Metrics metrics={s.metrics} />
-          </Row>
-          {s.topics.length > 0 && <Row label="主題">{s.topics.join("、")}</Row>}
-          {s.industries.length > 0 && <Row label="產業">{s.industries.join("、")}</Row>}
-          {s.audience.length > 0 && <Row label="受影響族群">{s.audience.join("、")}</Row>}
-        </dl>
-
-        <section aria-labelledby="cls">
-          <h3 id="cls" className="mb-1.5 text-[13px] font-semibold">分類依據</h3>
-          <p className="text-[13px] text-fg-2">
-            {methodLabel(s.classification.method)}，可信度 {formatPercent(s.classification.confidence)}
-          </p>
-          {s.classification.rationale.length > 0 && (
-            <ul className="mt-1.5 list-disc pl-5 text-[13px] text-fg-2">
-              {s.classification.rationale.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {s.pain_point && (
           <section aria-labelledby="pp">
             <h3 id="pp" className="mb-1.5 text-[13px] font-semibold">擷取的痛點</h3>
@@ -98,6 +67,54 @@ export function SignalInspector({ id, onClose, onSelect }: { id: number; onClose
             )}
           </section>
         )}
+
+        <div>
+          <ExternalLink href={s.url} className="text-[13.5px] font-medium">
+            查看原始來源
+          </ExternalLink>
+          {s.summary ? (
+            <>
+              <p className={cn("mt-2 text-[13.5px] whitespace-pre-line break-words text-fg-2", !expanded && "line-clamp-6")}>{s.summary}</p>
+              {s.summary.length > 400 && (
+                <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-1 inline-flex min-h-6 cursor-pointer items-center text-[12.5px] text-accent hover:underline">
+                  {expanded ? "收合內容" : "顯示全文"}
+                </button>
+              )}
+            </>
+          ) : null}
+        </div>
+
+        <dl>
+          <Row label="作者">{s.author ?? "未知"}</Row>
+          <Row label="發布時間">{formatDateTime(s.published_at)}</Row>
+          <Row label="取得時間">{formatDateTime(s.fetched_at)}</Row>
+          <Row label="地區">{REGION_LABELS[s.region] ?? s.region}</Row>
+          {metricSummary(s.metrics).length > 0 && (
+            <Row label="互動">
+              <Metrics metrics={s.metrics} />
+            </Row>
+          )}
+          {s.topics.length > 0 && <Row label="主題">{s.topics.join("、")}</Row>}
+          {s.industries.length > 0 && <Row label="產業">{s.industries.join("、")}</Row>}
+          {s.audience.length > 0 && <Row label="受影響族群">{s.audience.join("、")}</Row>}
+        </dl>
+
+        <section aria-labelledby="cls">
+          <h3 id="cls" className="mb-1 text-[13px] font-semibold">分類依據</h3>
+          <p className="text-[13px] text-fg-2">
+            {s.type_label}：{methodLabel(s.classification.method)}，可信度 {formatPercent(s.classification.confidence)}
+          </p>
+          {s.classification.rationale.length > 0 && (
+            <details className="mt-1 text-[13px] text-fg-2">
+              <summary className="cursor-pointer text-[12.5px]">判斷理由（{s.classification.rationale.length}）</summary>
+              <ul className="mt-1 list-disc pl-5">
+                {s.classification.rationale.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
 
         {s.opportunities.length > 0 && (
           <section aria-labelledby="opps">

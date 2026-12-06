@@ -1,0 +1,22 @@
+[
+  {"query": "我一個人下班後想做 side project，最近對 AI agent 很有興趣，有沒有什麼真的有人在抱怨、還沒被好好解決的問題可以切入？", "should_trigger": true},
+  {"query": "We're a 3-person team building a note-taking app. Before we add an AI summarization feature, can you check whether users actually ask for it and what competitors already do?", "should_trigger": true},
+  {"query": "幫我做一份競品分析：市面上管理多個 AI 程式工具帳號的方案有哪些、使用者對現有做法有什麼不滿", "should_trigger": true},
+  {"query": "what edge ai / on-device AI product ideas have real demand right now? i have a jetson orin nano and want to build something that runs fully offline", "should_trigger": true},
+  {"query": "Write me an MVP plan and product brief for an offline receipt OCR tool for small businesses in Taiwan. I want it grounded in actual evidence of demand, not vibes.", "should_trigger": true},
+  {"query": "最近兩週 AI 技術有什麼趨勢？哪些新的開源模型值得注意？台灣市場有沒有相關動態", "should_trigger": true},
+  {"query": "Our startup sells a transactional email API. We're debating a cheaper starter plan. Is there real evidence that early-stage companies find Postmark or SendGrid too expensive?", "should_trigger": true},
+  {"query": "我想驗證「AI 工具太貴」這個痛點是不是真的，有沒有實際的使用者討論可以佐證，可信度大概多少？", "should_trigger": true},
+  {"query": "Find me 3 startup ideas in AI for education with evidence of real user pain, and tell me how confident I should be in each one.", "should_trigger": true},
+  {"query": "我們做的是給工程師用的 CLI 工具，想知道市場上使用者最常要求哪些功能，幫我找出值得優先做的產品功能改善方向", "should_trigger": true},
+  {"query": "Fix the failing test in backend/tests/test_agent_api.py, the trends assertion raises KeyError 'comparison' after my refactor", "should_trigger": false},
+  {"query": "把 frontend/src/features/opportunities/OpportunitiesPage.tsx 的表格改成可以依分數排序，記得同步更新 types.ts", "should_trigger": false},
+  {"query": "Write the README section that documents the props of our PricingTable React component and how the monthly/yearly toggle works", "should_trigger": false},
+  {"query": "幫我把這段產品介紹文案改得更有說服力：『我們的 App 讓你輕鬆管理多個帳號，一鍵切換。』", "should_trigger": false},
+  {"query": "Refactor competitor_list.py to use dataclasses instead of plain dicts. Keep the behaviour identical and keep the tests green.", "should_trigger": false},
+  {"query": "Explain how the market momentum dimension is computed in radar/pipeline/scoring.py and why it returns None for new clusters", "should_trigger": false},
+  {"query": "I need a Python script that pulls Product Hunt's daily launches into a CSV every morning with a cron job", "should_trigger": false},
+  {"query": "幫我寫一個 SQL 查詢，從我們自己的訂單資料庫找出上個月最暢銷的 10 個商品，並依地區分組", "should_trigger": false},
+  {"query": "Review this PR for security issues: it adds a stdio MCP server that proxies GET requests to our internal REST API", "should_trigger": false},
+  {"query": "設計一個 Edge AI 模型量化的 benchmark 腳本，比較 int4 和 fp16 在 Jetson Orin 上的推論延遲與記憶體用量", "should_trigger": false}
+]

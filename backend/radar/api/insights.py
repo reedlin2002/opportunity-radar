@@ -18,6 +18,7 @@ from radar.api.serializers import (
     bookmarked_ids,
     cluster_out,
     evidence_counts,
+    evidence_stats,
     evidence_traces,
     iso,
     note_out,
@@ -142,8 +143,9 @@ def _summaries(db: Session, opps: list[Opportunity]) -> list[dict[str, Any]]:
         PainPointCluster.id.in_([o.cluster_id for o in opps if o.cluster_id])))} if opps else {}
     marks = bookmarked_ids(db, "opportunity", ids)
     watches = watched_ids(db, "opportunity", ids)
+    stats = evidence_stats(db, ids)
     return [opportunity_summary(o, counts[o.id], traces[o.id], clusters.get(o.cluster_id) if o.cluster_id else None,
-                                o.id in marks, watches.get(o.id)) for o in opps]
+                                o.id in marks, watches.get(o.id), stats[o.id]) for o in opps]
 
 
 @router.get("/opportunities")

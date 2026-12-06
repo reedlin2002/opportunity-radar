@@ -202,3 +202,27 @@ def test_search_endpoint(client, seeded) -> None:
 
 def test_internal_tick_requires_token(client) -> None:
     assert client.post("/api/internal/tick").status_code == 404  # disabled without RADAR_INTERNAL_TOKEN
+
+
+def test_opportunity_list_reports_evidence_independence(client, seeded) -> None:
+    item = client.get("/api/opportunities").json()["items"][0]
+    assert item["evidence_summary"]["independent_authors"] == 3
+    assert item["evidence_summary"]["independent_sources"] == 1
+    assert item["evidence_summary"]["demand_sources"] == ["github"]
+
+
+def test_integrations_describe_agent_access_without_secrets(client, monkeypatch) -> None:
+    from radar.config import get_settings
+
+    open_view = client.get("/api/integrations").json()
+    assert open_view["agent_api"]["auth"] == "none" and open_view["agent_api"]["read_only"] is True
+    assert any(t["tool"] == "search_opportunities" for t in open_view["tools"])
+    monkeypatch.setenv("RADAR_AGENT_API_TOKENS", "super-secret-token-1,super-secret-token-2")
+    get_settings.cache_clear()
+    try:
+        locked = client.get("/api/integrations")
+        assert locked.json()["agent_api"]["auth"] == "bearer" and locked.json()["agent_api"]["token_count"] == 2
+        assert "super-secret" not in locked.text
+    finally:
+        monkeypatch.delenv("RADAR_AGENT_API_TOKENS")
+        get_settings.cache_clear()

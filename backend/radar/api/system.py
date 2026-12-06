@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hmac
-from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -20,6 +19,7 @@ from radar.ai.schemas import PAIN_CATEGORIES, SIGNAL_TYPES
 from radar.ai.service import AIService
 from radar.api.insights import _summaries
 from radar.api.serializers import alert_out, cluster_out, iso, job_out, signal_out
+from radar.api.trends import topic_trends
 from radar.config import get_settings
 from radar.db import get_db
 from radar.jobs import queue
@@ -105,15 +105,8 @@ def overview(db: Session = Depends(get_db)) -> dict[str, Any]:
         return [signal_out(s, src) for s, src in rows]
 
     # Topic growth: last 7 days vs the 7 days before (by publication time).
-    topic_now: Counter[str] = Counter()
-    topic_before: Counter[str] = Counter()
-    moment = func.coalesce(Signal.published_at, Signal.fetched_at)
-    for topics, published in db.execute(select(Signal.topics, moment).where(live, moment >= now - timedelta(days=14))):
-        bucket = topic_now if published >= week else topic_before
-        bucket.update(topics or [])
-    trending = sorted(({"topic": t, "last_7d": n, "previous_7d": topic_before.get(t, 0),
-                        "change": n - topic_before.get(t, 0)} for t, n in topic_now.items()),
-                      key=lambda x: (x["change"], x["last_7d"]), reverse=True)[:8]
+    trending = [{"topic": t["topic"], "last_7d": t["current"], "previous_7d": t["previous"], "change": t["change"]}
+                for t in topic_trends(db, now, days=7)]
 
     volume_rows = db.execute(
         select(cast(func.timezone(tz.key, Signal.created_at), Date).label("day"), DataSource.key, func.count(Signal.id))
@@ -419,6 +412,27 @@ def usage(db: Session = Depends(get_db)) -> dict[str, Any]:
                 "output_tokens": int(o or 0), "cost_usd": round(float(cost or 0), 6), "failed": int(f or 0)}
                for d, p, m, c, i, o, cost, f in ai_rows],
         "budget": AIService(db).budget_state(),
+    }
+
+
+@router.get("/integrations")
+def integrations() -> dict[str, Any]:
+    """How AI agents can reach this Radar (for the Agent integration page). Reports whether tokens are set, never them."""
+    from radar.api.agent import API_VERSION, ENDPOINTS, MAX_PAGE_SIZE
+
+    settings = get_settings()
+    tokens = settings.agent_tokens()
+    return {
+        "agent_api": {
+            "base_path": "/api/agent/v1", "version": API_VERSION, "read_only": True,
+            "auth": "bearer" if tokens else "none", "token_count": len(tokens),
+            "production_locked": settings.env == "production" and not tokens,
+            "rate_limit_per_minute": settings.agent_rate_limit_per_minute, "max_page_size": MAX_PAGE_SIZE,
+            "statement_timeout_ms": settings.agent_statement_timeout_ms, "agent_only": settings.agent_only,
+        },
+        "tools": [{"route": route, "tool": tool, "description": description} for route, tool, description in ENDPOINTS],
+        "skill": {"name": "radar-intelligence", "version": "1.0.0", "path": "skills/radar-intelligence"},
+        "env": settings.env,
     }
 
 

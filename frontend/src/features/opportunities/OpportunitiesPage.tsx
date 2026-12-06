@@ -35,7 +35,7 @@ export default function OpportunitiesPage() {
       <PageHeader
         icon={Radar}
         title="產品機會"
-        description="由重複出現的痛點形成，並連結競品與技術證據。分數可解釋、與證據可信度分開呈現，只代表研究優先順序。"
+        description="由重複出現的痛點形成，並連結競品與技術證據。先看證據可信度與獨立來源，再看分數；分數只代表研究優先順序。"
       />
       <form role="search" className="flex flex-wrap items-end gap-2 border-b border-border px-4 py-2.5 md:px-6" onSubmit={(e) => e.preventDefault()}>
         <div className="min-w-[200px] flex-1">
@@ -91,9 +91,8 @@ export default function OpportunitiesPage() {
             <thead className="border-y border-border bg-surface text-[12.5px] text-fg-2">
               <tr>
                 <th scope="col" className="px-3 py-2 pl-4 font-medium md:pl-6">機會</th>
-                <th scope="col" className="px-3 py-2 font-medium">分數</th>
                 <th scope="col" className="px-3 py-2 font-medium">證據可信度</th>
-                <th scope="col" className="px-3 py-2 font-medium">維度覆蓋</th>
+                <th scope="col" className="px-3 py-2 font-medium">分數</th>
                 <th scope="col" className="px-3 py-2 font-medium">證據（90 天）</th>
                 <th scope="col" className="px-3 py-2 font-medium">最近證據</th>
                 <th scope="col" className="px-3 py-2 font-medium"><span className="sr-only">收藏</span></th>
@@ -107,14 +106,20 @@ export default function OpportunitiesPage() {
                       {o.name}
                     </Link>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12.5px] text-fg-3">
-                      <span>需求 {o.counts.demand}、競品 {o.counts.competition}、技術 {o.counts.feasibility}</span>
+                      <span className="text-fg-2">
+                        需求 {o.counts.demand}
+                        {o.evidence_summary ? `（${o.evidence_summary.independent_authors} 位作者、${o.evidence_summary.independent_sources} 個來源）` : ""}
+                      </span>
+                      <span>競品 {o.counts.competition}、技術 {o.counts.feasibility}</span>
                       {o.workspace_status && <Badge tone="accent">{statusLabel[o.workspace_status]}</Badge>}
                       <span>{methodLabel(o.narrative_method)}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 align-top whitespace-nowrap"><ScoreBar score={o.score_total} /></td>
                   <td className="px-3 py-2.5 align-top"><ConfidenceMeter value={o.evidence_confidence} /></td>
-                  <td className="tabular px-3 py-2.5 align-top text-[12.5px] text-fg-2">{formatPercent(o.score_coverage)}</td>
+                  <td className="px-3 py-2.5 align-top whitespace-nowrap">
+                    <ScoreBar score={o.score_total} />
+                    <span className="tabular block pl-9 text-[12px] text-fg-3">覆蓋 {formatPercent(o.score_coverage)}</span>
+                  </td>
                   <td className="px-3 py-2.5 align-top"><EvidenceTrace points={o.trace} /></td>
                   <td className="px-3 py-2.5 align-top"><TimeAgo iso={o.last_evidence_at} /></td>
                   <td className="px-3 py-2.5 align-top"><BookmarkButton type="opportunity" id={o.id} active={o.bookmarked} /></td>

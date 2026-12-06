@@ -2,6 +2,7 @@
   "overview-dark": [],
   "signals-split-dark": [],
   "pain-points-dark": [],
+  "pain-point-detail-dark": [],
   "opportunities-dark": [],
   "opportunity-detail-dark": [],
   "opportunity-score-dark": [],
@@ -10,9 +11,12 @@
   "sources-dark": [],
   "reports-dark": [],
   "settings-dark": [],
+  "integrations-dark": [],
+  "help-dark": [],
   "overview-light": [],
   "signals-split-light": [],
   "pain-points-light": [],
+  "pain-point-detail-light": [],
   "opportunities-light": [],
   "opportunity-detail-light": [],
   "opportunity-score-light": [],
@@ -20,5 +24,7 @@
   "startups-light": [],
   "sources-light": [],
   "reports-light": [],
-  "settings-light": []
+  "settings-light": [],
+  "integrations-light": [],
+  "help-light": []
 }

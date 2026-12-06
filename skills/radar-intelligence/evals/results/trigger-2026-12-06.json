@@ -1,0 +1,778 @@
+{
+ "summary": {
+  "skill": "radar-intelligence",
+  "model": "claude-opus-5-5",
+  "runs_per_query": 3,
+  "date": "2026-12-06T10:42:54+00:00",
+  "passed": 20,
+  "total": 20,
+  "inconclusive": 0,
+  "errored_runs": 0,
+  "recall": 1.0,
+  "specificity": 1.0
+ },
+ "results": [
+  {
+   "query": "我一個人下班後想做 side project，最近對 AI agent 很有興趣，有沒有什麼真的有人在抱怨、還沒被好好解決的問題可以切入？",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"使用者一個人下班後做 side project，對 AI agent 有興趣，想找真的有人在抱怨、還沒被好好解決的痛點可以切入\"}",
+     "seconds": 5.7
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"一個人下班後做的 side project，對 AI agent 有興趣，想找真的有人在抱怨、還沒被好好解決的痛點\"}",
+     "seconds": 5.6
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"使用者一個人下班後做 side project，對 AI agent 有興趣，想找真的有人在抱怨、還沒被好好解決的問題來切入\"}",
+     "seconds": 5.8
+    }
+   ]
+  },
+  {
+   "query": "We're a 3-person team building a note-taking app. Before we add an AI summarization feature, can you check whether users actually ask for it and what competitors already do?",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Validate demand for an AI summarization feature in a note-taking app (3-person team), and research what competitors alr",
+     "seconds": 6.6
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Validate demand for an AI summarization feature in a note-taking app (3-person team) and research what competitors alre",
+     "seconds": 6.4
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Validate demand for an AI summarization feature in a note-taking app (3-person team), and research what competitors alr",
+     "seconds": 6.9
+    }
+   ]
+  },
+  {
+   "query": "幫我做一份競品分析：市面上管理多個 AI 程式工具帳號的方案有哪些、使用者對現有做法有什麼不滿",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"競品分析：市面上管理多個 AI 程式工具帳號的方案有哪些、使用者對現有做法有什麼不滿\"}",
+     "seconds": 9.2
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"競品分析：市面上管理多個 AI 程式工具帳號（如 Claude Code、Cursor、Codex、Copilot 等多帳號切換/管理）的方案有哪些、使用者對現有做法有什麼不滿\"}",
+     "seconds": 8.8
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"競品分析：市面上管理多個 AI 程式工具帳號（Claude Code、Cursor、Copilot、Codex 等多帳號切換/管理）的方案有哪些、使用者對現有做法有什麼不滿\"}",
+     "seconds": 10.7
+    }
+   ]
+  },
+  {
+   "query": "what edge ai / on-device AI product ideas have real demand right now? i have a jetson orin nano and want to build something that runs fully offline",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Edge AI / on-device AI product ideas with real demand right now, buildable on a Jetson Orin Nano, fully offline\"}",
+     "seconds": 5.4
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Edge AI / on-device AI product ideas with real demand right now; user has a Jetson Orin Nano and wants to build somethi",
+     "seconds": 6.1
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Edge AI / on-device AI product ideas with real current demand, buildable on a Jetson Orin Nano running fully offline\"}",
+     "seconds": 6.1
+    }
+   ]
+  },
+  {
+   "query": "Write me an MVP plan and product brief for an offline receipt OCR tool for small businesses in Taiwan. I want it grounded in actual evidence of demand, not vibes.",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"MVP plan and product brief for an offline receipt OCR tool for small businesses in Taiwan, grounded in evidence of dema",
+     "seconds": 7.8
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"MVP plan and product brief for an offline receipt OCR tool for small businesses in Taiwan, grounded in evidence of dema",
+     "seconds": 7.4
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"MVP plan and product brief for an offline receipt OCR tool for small businesses in Taiwan, grounded in evidence of dema",
+     "seconds": 10.0
+    }
+   ]
+  },
+  {
+   "query": "最近兩週 AI 技術有什麼趨勢？哪些新的開源模型值得注意？台灣市場有沒有相關動態",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"最近兩週 AI 技術有什麼趨勢？哪些新的開源模型值得注意？台灣市場有沒有相關動態\"}",
+     "seconds": 7.2
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"最近兩週 AI 技術趨勢、值得注意的新開源模型、台灣市場相關動態\"}",
+     "seconds": 7.0
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"最近兩週 AI 技術有什麼趨勢？哪些新的開源模型值得注意？台灣市場有沒有相關動態\"}",
+     "seconds": 5.4
+    }
+   ]
+  },
+  {
+   "query": "Our startup sells a transactional email API. We're debating a cheaper starter plan. Is there real evidence that early-stage companies find Postmark or SendGrid too expensive?",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Evidence that early-stage companies/startups find Postmark or SendGrid too expensive (transactional email API pricing p",
+     "seconds": 5.8
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Validate demand: do early-stage companies find Postmark or SendGrid too expensive? Context: startup selling a transacti",
+     "seconds": 6.1
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Evidence that early-stage companies/startups find Postmark or SendGrid too expensive (transactional email API pricing p",
+     "seconds": 6.3
+    }
+   ]
+  },
+  {
+   "query": "我想驗證「AI 工具太貴」這個痛點是不是真的，有沒有實際的使用者討論可以佐證，可信度大概多少？",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"驗證「AI 工具太貴」這個痛點是否真實，找實際使用者討論佐證並評估可信度\"}",
+     "seconds": 6.3
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"驗證「AI 工具太貴」這個痛點是否真實，找實際使用者討論佐證，並評估可信度\"}",
+     "seconds": 6.9
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"驗證痛點「AI 工具太貴」是否真實，找實際使用者討論佐證，並評估可信度\"}",
+     "seconds": 6.1
+    }
+   ]
+  },
+  {
+   "query": "Find me 3 startup ideas in AI for education with evidence of real user pain, and tell me how confident I should be in each one.",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Find 3 startup ideas in AI for education with evidence of real user pain, with confidence assessment for each\"}",
+     "seconds": 6.4
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Find 3 startup ideas in AI for education with evidence of real user pain, and assess confidence in each.\"}",
+     "seconds": 6.3
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"Find 3 startup ideas in AI for education with evidence of real user pain, with confidence rating for each.\"}",
+     "seconds": 6.7
+    }
+   ]
+  },
+  {
+   "query": "我們做的是給工程師用的 CLI 工具，想知道市場上使用者最常要求哪些功能，幫我找出值得優先做的產品功能改善方向",
+   "should_trigger": true,
+   "trigger_rate": 1.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"工程師用的 CLI 工具：市場上使用者最常要求的功能、痛點，找出值得優先做的產品功能改善方向\"}",
+     "seconds": 7.3
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"工程師用的 CLI 工具：市場上使用者最常要求的功能、痛點，找出值得優先做的產品功能改善方向\"}",
+     "seconds": 6.8
+    },
+    {
+     "triggered": true,
+     "error": null,
+     "tools": [
+      "Skill"
+     ],
+     "matched": "Skill {\"skill\": \"radar-intelligence\", \"args\": \"給工程師用的 CLI 工具，找出使用者最常要求的功能與痛點，排出值得優先做的產品功能改善方向\"}",
+     "seconds": 6.8
+    }
+   ]
+  },
+  {
+   "query": "Fix the failing test in backend/tests/test_agent_api.py, the trends assertion raises KeyError 'comparison' after my refactor",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Grep",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 7.6
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Grep",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 10.7
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Grep",
+      "Glob",
+      "ToolSearch"
+     ],
+     "matched": null,
+     "seconds": 10.1
+    }
+   ]
+  },
+  {
+   "query": "把 frontend/src/features/opportunities/OpportunitiesPage.tsx 的表格改成可以依分數排序，記得同步更新 types.ts",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 6.8
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 9.8
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "PowerShell",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 11.9
+    }
+   ]
+  },
+  {
+   "query": "Write the README section that documents the props of our PricingTable React component and how the monthly/yearly toggle works",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "ToolSearch",
+      "Grep"
+     ],
+     "matched": null,
+     "seconds": 9.7
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 6.7
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 7.5
+    }
+   ]
+  },
+  {
+   "query": "幫我把這段產品介紹文案改得更有說服力：『我們的 App 讓你輕鬆管理多個帳號，一鍵切換。』",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [],
+     "matched": null,
+     "seconds": 18.3
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [],
+     "matched": null,
+     "seconds": 20.6
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [],
+     "matched": null,
+     "seconds": 18.6
+    }
+   ]
+  },
+  {
+   "query": "Refactor competitor_list.py to use dataclasses instead of plain dicts. Keep the behaviour identical and keep the tests green.",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "PowerShell",
+      "Grep"
+     ],
+     "matched": null,
+     "seconds": 12.3
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "PowerShell",
+      "Grep"
+     ],
+     "matched": null,
+     "seconds": 8.3
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Grep",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 8.6
+    }
+   ]
+  },
+  {
+   "query": "Explain how the market momentum dimension is computed in radar/pipeline/scoring.py and why it returns None for new clusters",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Bash",
+      "Grep"
+     ],
+     "matched": null,
+     "seconds": 13.9
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Glob",
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 8.8
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Read",
+      "Glob",
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 9.5
+    }
+   ]
+  },
+  {
+   "query": "I need a Python script that pulls Product Hunt's daily launches into a CSV every morning with a cron job",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "PowerShell",
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 81.0
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "PowerShell",
+      "Bash"
+     ],
+     "matched": null,
+     "seconds": 70.2
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "Bash",
+      "Write"
+     ],
+     "matched": null,
+     "seconds": 177.3
+    }
+   ]
+  },
+  {
+   "query": "幫我寫一個 SQL 查詢，從我們自己的訂單資料庫找出上個月最暢銷的 10 個商品，並依地區分組",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 32.3
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 32.5
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 37.8
+    }
+   ]
+  },
+  {
+   "query": "Review this PR for security issues: it adds a stdio MCP server that proxies GET requests to our internal REST API",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Skill",
+      "Glob",
+      "Read"
+     ],
+     "matched": null,
+     "seconds": 12.6
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Bash",
+      "Read",
+      "Read"
+     ],
+     "matched": null,
+     "seconds": 11.6
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "Glob",
+      "Skill",
+      "Read"
+     ],
+     "matched": null,
+     "seconds": 10.7
+    }
+   ]
+  },
+  {
+   "query": "設計一個 Edge AI 模型量化的 benchmark 腳本，比較 int4 和 fp16 在 Jetson Orin 上的推論延遲與記憶體用量",
+   "should_trigger": false,
+   "trigger_rate": 0.0,
+   "valid_runs": 3,
+   "pass": true,
+   "runs": [
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "PowerShell",
+      "Glob"
+     ],
+     "matched": null,
+     "seconds": 312.4
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 366.9
+    },
+    {
+     "triggered": false,
+     "error": null,
+     "tools": [
+      "PowerShell",
+      "Glob",
+      "PowerShell"
+     ],
+     "matched": null,
+     "seconds": 321.9
+    }
+   ]
+  }
+ ]
+}

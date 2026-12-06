@@ -1,0 +1,92 @@
+{
+ "skill_name": "radar-intelligence",
+ "evals": [
+  {
+   "id": 1,
+   "name": "local-llm-tool-brief",
+   "prompt": "I want to build an open-source tool for developers who run local LLMs on their own consumer GPUs or NPUs. Is there real demand? Validate it and write me a product brief I can hand to a spec writer.",
+   "expected_output": "Queries Radar first; finds on-device / local-inference feature requests (e.g. NPU or OpenVINO support in Ollama, GGUF in Transformers) and the low-confidence on-device opportunities; says the evidence is thin and partly old; writes the 15-section brief with citations, labels, separated score vs confidence and a validate-first recommendation.",
+   "files": [],
+   "assertions": [
+    {
+     "name": "uses-radar-evidence",
+     "text": "Cites at least one Radar id ([S..], [O..] or [P..]) or a source URL returned by Radar"
+    },
+    {
+     "name": "all-brief-sections",
+     "text": "Contains all 15 Product Brief sections: Executive Summary, Problem Statement, Target Users, Supporting Evidence, Evidence Confidence, Existing Solutions, Competitive Gap, Proposed Solution, Technical Feasibility, MVP Scope, Differentiation, Risks, Validation Plan, Recommendation, Sources"
+    },
+    {
+     "name": "three-dated-sources",
+     "text": "Cites at least 3 source URLs, each with a date"
+    },
+    {
+     "name": "confidence-separate-from-score",
+     "text": "Reports evidence confidence separately from any opportunity score (or explains there is no score)"
+    },
+    {
+     "name": "honest-about-thin-evidence",
+     "text": "States that the evidence is thin, weak, old or limited in scope rather than presenting demand as proven"
+    },
+    {
+     "name": "labels-claims",
+     "text": "Explicitly labels at least some claims as hypotheses or AI inference, distinct from facts"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "solo-top-opportunities",
+   "prompt": "What are the three strongest product opportunities for a solo developer right now? For each one tell me how much I should trust the evidence.",
+   "expected_output": "Checks Radar status, lists three Radar opportunities with ids, score and evidence confidence reported separately, independent author/source counts, source URLs, and flags single-thread or single-repository evidence.",
+   "files": [],
+   "assertions": [
+    {
+     "name": "three-radar-opportunities",
+     "text": "Names three opportunities that exist in Radar (with Radar ids or Radar source URLs)"
+    },
+    {
+     "name": "confidence-per-item",
+     "text": "States Radar's evidence confidence (or an evidence grade) for each of the three"
+    },
+    {
+     "name": "score-vs-confidence",
+     "text": "Explains that the opportunity score is not the same as evidence confidence / likelihood of success"
+    },
+    {
+     "name": "flags-weak-independence",
+     "text": "Points out that at least one item rests on a single thread, single day, single source or single repository"
+    },
+    {
+     "name": "cites-urls",
+     "text": "Includes at least 3 source URLs"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "weekly-trends-zh",
+   "prompt": "這週 AI 領域有哪些值得注意的趨勢？幫我整理重點，順便看台灣有沒有相關動態。",
+   "expected_output": "Uses Radar trends; warns that week-over-week growth is unreliable because collection started 2026-12-05; lists most frequent topics and notable new models/repos with links; says Taiwan volume is too low for trend claims.",
+   "files": [],
+   "assertions": [
+    {
+     "name": "collection-caveat",
+     "text": "Warns that growth comparisons are unreliable because Radar only recently started collecting (or equivalent caveat about the comparison period)"
+    },
+    {
+     "name": "radar-specific-items",
+     "text": "Names at least one model or repository that appears in Radar's trends output (for example Qwen/Qwen3.8-27B or Lightricks/LTX-2.5)"
+    },
+    {
+     "name": "no-market-wide-claims",
+     "text": "Does not present Radar counts as market-wide growth or search volume"
+    },
+    {
+     "name": "taiwan-addressed",
+     "text": "Addresses Taiwan explicitly and notes the limited volume or evidence"
+    }
+   ]
+  }
+ ]
+}

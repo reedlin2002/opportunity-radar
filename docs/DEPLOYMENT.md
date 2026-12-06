@@ -80,6 +80,30 @@ gcloud scheduler jobs create http radar-tick --schedule "*/15 * * * *" \
 - AI：預設規則模式不產生費用；啟用雲端 LLM 前先在設定頁設定 24 小時成本與呼叫上限。Ollama 等本機模型不計費，但會佔用本機 GPU。
 - 雲端最低成本組合通常是方案 A；方案 B 的主要成本是 Cloud SQL 執行個體。
 
+## Agent API（公開唯讀部署）
+
+AI Agent（尤其是 Copilot Cloud Agent 等雲端 Agent）需要從網路連到 Radar。建議用同一個映像另外部署一個只提供 Agent API 的服務，完整 API 繼續放在私有網路或驗證層之後。
+
+| 設定 | 值 |
+|---|---|
+| 指令 | `radar serve --host 0.0.0.0 --port 8080`（不需要 Worker） |
+| `RADAR_AGENT_ONLY` | `true`：只掛載 `/api/agent/v1` 與 `/api/health`，啟動時不寫入資料庫 |
+| `RADAR_ENV` | `production`：未設定 Token 時 Agent API 回 503 |
+| `RADAR_AGENT_API_TOKENS` | 逗號分隔的長隨機字串；輪替時同時保留新舊兩組，Agent 端更新後再移除舊的 |
+| `DATABASE_URL` | 建議使用只有 `SELECT` 權限的資料庫帳號（每個請求本來就在唯讀交易中執行） |
+| `RADAR_AGENT_RATE_LIMIT_PER_MINUTE` | 依用量調整；以程序為單位計算，多個實例時各自計算 |
+
+Cloud Run 範例（與方案 B 共用映像與 Cloud SQL）：
+
+```sh
+gcloud run deploy radar-agent-api --image <registry>/radar-backend \
+  --set-env-vars RADAR_AGENT_ONLY=true,RADAR_ENV=production \
+  --set-secrets RADAR_AGENT_API_TOKENS=radar-agent-tokens:latest,DATABASE_URL=radar-db-readonly:latest \
+  --command radar --args serve,--host,0.0.0.0,--port,8080 --allow-unauthenticated
+```
+
+`--allow-unauthenticated` 只用在這個 Agent 服務：存取由 Bearer Token 控制。Agent 端設定見 [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md#雲端-agent-與公開部署)。
+
 ## 安全檢查清單
 
 - [ ] 公開前加上驗證層（IAP、Access 或反向代理驗證）

@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   Bookmark,
+  CircleHelp,
   Cpu,
   Crosshair,
   Database,
@@ -13,6 +14,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Plug,
   Radar,
   RefreshCw,
   Rocket,
@@ -67,7 +69,9 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "系統",
     items: [
       { to: "/sources", label: "資料來源", icon: Database },
+      { to: "/integrations", label: "Agent 整合", icon: Plug },
       { to: "/settings", label: "設定", icon: Settings },
+      { to: "/help", label: "說明中心", icon: CircleHelp },
     ],
   },
 ];

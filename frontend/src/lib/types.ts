@@ -108,6 +108,18 @@ export interface TracePoint {
   at: string | null;
 }
 
+/** Independence of an opportunity's evidence (distinct authors and sources, date span). */
+export interface EvidenceSummary {
+  demand_mentions: number;
+  independent_authors: number;
+  independent_sources: number;
+  demand_sources: string[];
+  competition: number;
+  feasibility: number;
+  first_evidence_at: string | null;
+  last_evidence_at: string | null;
+}
+
 export interface OpportunitySummary {
   id: number;
   name: string;
@@ -128,6 +140,7 @@ export interface OpportunitySummary {
   created_at: string | null;
   cluster: { id: number; momentum: number | null; weekly_counts: { week: string; count: number }[]; mention_count: number } | null;
   trace: TracePoint[];
+  evidence_summary: EvidenceSummary | null;
   bookmarked: boolean;
   watch_id: number | null;
   note_count?: number;
@@ -397,4 +410,46 @@ export interface SearchResults {
   pain_points: Cluster[];
   startups: Startup[];
   technologies: Technology[];
+}
+
+/** GET /api/integrations: how AI agents reach this Radar. Reports whether tokens exist, never their values. */
+export interface Integrations {
+  agent_api: {
+    base_path: string;
+    version: string;
+    read_only: boolean;
+    auth: "bearer" | "none";
+    token_count: number;
+    production_locked: boolean;
+    rate_limit_per_minute: number;
+    max_page_size: number;
+    statement_timeout_ms: number;
+    agent_only: boolean;
+  };
+  tools: { route: string; tool: string; description: string }[];
+  skill: { name: string; version: string; path: string };
+  env: string;
+}
+
+/** Envelope returned by /api/agent/v1/*. */
+export interface AgentEnvelope<T> {
+  data: T;
+  page: { page: number; page_size: number; total: number; has_more: boolean; next_page: number | null } | null;
+  meta: {
+    api_version: string;
+    generated_at: string;
+    data_mode: "live" | "fixture";
+    last_collected_at: string | null;
+    untrusted_content: boolean;
+    content_notice: string;
+    score_notice: string;
+  };
+}
+
+export interface AgentStatus {
+  sources: { key: string; name: string; origin: string; health: string; stale: boolean; signals: number; last_success_at: string | null }[];
+  worker: { alive: boolean; last_heartbeat: string | null };
+  analysis: { llm_enabled: boolean; method: "rules" | "llm"; label: string; scoring: string };
+  totals: { signals: number; pain_point_clusters: number; opportunities: number };
+  freshness: { last_collected_at: string | null; hours_since_collection: number | null; stale_sources: string[]; empty: boolean };
 }

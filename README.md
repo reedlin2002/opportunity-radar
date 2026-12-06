@@ -50,6 +50,8 @@
 | 工作區 | Discovered → Researching → Validating → Planned → Building → Launched／Rejected；匯出 Product Brief |
 | 資料來源 | 啟用／停用、同步頻率、立即同步、條款與限制、工作紀錄、API 用量、Markdown／URL／CSV 匯入 |
 | 設定 | AI Provider 與模型、24 小時成本與呼叫上限、評分權重、聚類門檻、排程 |
+| Agent 整合 | Copilot、Claude Code、Codex 的 Skill 安裝、API 與 MCP 設定範本、連線測試、工具清單 |
+| 說明中心 | 繁體中文的名詞、評分與可信度、證據判讀、資料來源、隱私與常見問題 |
 
 全站支援 Cmd/Ctrl+K 指令面板、深淺主題、鍵盤操作與 390px 以上的 Responsive 版面。
 
@@ -64,6 +66,19 @@
 | ![訊號](docs/screenshots/signals-split-dark.png) | ![機會](docs/screenshots/opportunity-detail-dark.png) |
 
 更多畫面（含行動版）在 [`docs/screenshots/`](docs/screenshots/)。
+
+## AI Agent 整合
+
+`skills/radar-intelligence/` 是一個符合 [Agent Skills 規範](https://agentskills.io/specification) 的 Skill：在 GitHub Copilot、Claude Code 或 Codex 裡提出產品機會、痛點、競品、需求驗證、Edge AI、技術趨勢或 MVP 規劃的需求時，Agent 會先查 Radar 的真實資料，依證據強度判讀，並輸出每項主張都有來源的 Product Brief。
+
+```sh
+python skills/radar-intelligence/scripts/install.py --target claude    # 或 copilot、agents（Codex）
+python ~/.claude/skills/radar-intelligence/scripts/radar_cli.py status
+```
+
+- 唯讀的 Agent API `/api/agent/v1`、只用標準函式庫的 CLI 與 stdio MCP Server（14 個工具）。
+- 實測：Skill 觸發 20/20（真實 `claude -p`，應觸發 30/30 次、近似需求 0/30 次）；功能評估有 Skill 15/15、無 Skill 5/15。
+- 安裝、MCP、雲端部署與真實範例見 [AGENT_INTEGRATION.md](docs/AGENT_INTEGRATION.md)。
 
 ## 系統架構
 
@@ -165,7 +180,8 @@ FastAPI 自動文件：http://127.0.0.1:8000/docs
 
 | 群組 | 代表端點 |
 |---|---|
-| 系統 | `GET /api/health`、`GET /api/overview`、`GET /api/search` |
+| 系統 | `GET /api/health`、`GET /api/overview`、`GET /api/search`、`GET /api/integrations` |
+| Agent（唯讀） | `GET /api/agent/v1/status`、`/opportunities`、`/pain-points`、`/signals`、`/trends`…（[完整清單](docs/AGENT_INTEGRATION.md#agent-api-參考)） |
 | 訊號 | `GET /api/signals`、`GET /api/signals/{id}` |
 | 痛點與機會 | `GET /api/pain-points`、`GET /api/opportunities/{id}`、`PATCH /api/opportunities/{id}`、`GET /api/opportunities/{id}/brief.md` |
 | 追蹤與報告 | `POST /api/watchlist`、`GET /api/alerts`、`POST /api/reports/generate` |
@@ -200,7 +216,8 @@ FastAPI 自動文件：http://127.0.0.1:8000/docs
 |---|---|
 | P0 | 已完成：見上方功能表 |
 | P1 | 更多台灣來源（政府開放資料、採購開放資料）、專門的競品搜尋、Email／Webhook 通知、報告的 LLM 摘要 |
-| P2 | 多使用者、Custom Research Agents、Team Workspace、公開分享、外部 API／MCP Server |
+| Agent | 已完成：唯讀 Agent API、radar-intelligence Skill、CLI 與 MCP Server |
+| P2 | 多使用者、Custom Research Agents、Team Workspace、公開分享、遠端 MCP 傳輸 |
 
 完整狀態與已知限制見 [ROADMAP.md](docs/ROADMAP.md)。
 
@@ -223,10 +240,11 @@ FastAPI 自動文件：http://127.0.0.1:8000/docs
 │   ├── src/components/      App Shell、指令面板、共用元件
 │   └── e2e/                 Playwright
 ├── docs/                    規格、架構、設計、資料、測試、部署、截圖、品牌
+├── skills/radar-intelligence/  Agent Skill：SKILL.md、references、CLI、MCP Server、範例、評估
 ├── infra/db/                資料庫初始化
 └── docker-compose.yml
 ```
 
 ## 文件
 
-[產品規格](docs/PRODUCT_SPEC.md) ・ [架構](docs/ARCHITECTURE.md) ・ [設計系統](docs/DESIGN.md) ・ [資料來源](docs/DATA_SOURCES.md) ・ [資料模型](docs/DATA_MODEL.md) ・ [AI Pipeline](docs/AI_PIPELINE.md) ・ [測試](docs/TEST_PLAN.md) ・ [部署](docs/DEPLOYMENT.md) ・ [Roadmap](docs/ROADMAP.md) ・ [Agent 指南](AGENTS.md)
+[產品規格](docs/PRODUCT_SPEC.md) ・ [Agent 整合](docs/AGENT_INTEGRATION.md) ・ [架構](docs/ARCHITECTURE.md) ・ [設計系統](docs/DESIGN.md) ・ [資料來源](docs/DATA_SOURCES.md) ・ [資料模型](docs/DATA_MODEL.md) ・ [AI Pipeline](docs/AI_PIPELINE.md) ・ [測試](docs/TEST_PLAN.md) ・ [部署](docs/DEPLOYMENT.md) ・ [Roadmap](docs/ROADMAP.md) ・ [Agent 指南](AGENTS.md)

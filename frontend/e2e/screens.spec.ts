@@ -21,10 +21,12 @@ async function firstOpportunityId(page: Page): Promise<number> {
 test("capture key pages with real data and record accessibility results", async ({ page }) => {
   const report: Record<string, string[]> = {};
   const opp = await firstOpportunityId(page);
+  const cluster = (await (await page.request.get("/api/pain-points?page_size=1&sort=sources")).json()).items[0].id;
   const pages: [string, string, ((p: Page) => Promise<void>)?][] = [
     ["overview", "/"],
     ["signals-split", "/signals?view=split", async (p) => { await p.locator("body").press("j"); await p.waitForTimeout(800); }],
     ["pain-points", "/pain-points"],
+    ["pain-point-detail", `/pain-points/${cluster}`],
     ["opportunities", "/opportunities"],
     ["opportunity-detail", `/opportunities/${opp}`],
     ["opportunity-score", `/opportunities/${opp}`, async (p) => { await p.getByRole("tab", { name: "評分" }).click(); }],
@@ -33,6 +35,8 @@ test("capture key pages with real data and record accessibility results", async 
     ["sources", "/sources"],
     ["reports", "/reports"],
     ["settings", "/settings"],
+    ["integrations", "/integrations"],
+    ["help", "/help"],
   ];
   for (const theme of ["dark", "light"] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -51,7 +55,7 @@ test("capture key pages with real data and record accessibility results", async 
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [name, path] of [["overview", "/"], ["signals", "/signals?view=list"], ["opportunity-detail", `/opportunities/${opp}`]] as const) {
+  for (const [name, path] of [["overview", "/"], ["signals", "/signals?view=list"], ["opportunity-detail", `/opportunities/${opp}`], ["integrations", "/integrations"]] as const) {
     await page.goto(path);
     await settle(page);
     await page.screenshot({ path: `${OUT}/mobile-${name}-light.png` });

@@ -10,6 +10,7 @@
   - `radar/ai/`：Provider、Embedding、Schema、`guard`（注入、引述驗證）、`service`（預算、驗證、重試）。
   - `radar/jobs/`：Postgres 佇列、排程、Worker、處理器。
   - `radar/api/`：路由與 `serializers.py`。
+- `skills/radar-intelligence/`：給 Copilot／Claude Code／Codex 的 Agent Skill。`scripts/` 只能用 Python 標準函式庫（CLI、MCP Server、安裝程式共用 `radar_client.py` 的工具目錄）；`references/api.md` 由工具目錄產生。
 - `frontend/`：React 19、Vite、TypeScript、Tailwind v4、Radix、TanStack Query／Table、ECharts、Lucide。頁面在 `src/features/`，共用元件在 `src/components/`，型別鏡像在 `src/lib/types.ts`。
 - `docs/`：產品規格、架構、設計、資料來源、資料模型、AI Pipeline、測試、部署、Roadmap。
 
@@ -21,6 +22,7 @@
 - 評分必須保持純函式且可解釋；不要讓 LLM 直接產生分數。
 - 外部內容一律當作不可信資料：送進 LLM 前用 `untrusted_json`，輸出用 Pydantic Schema 驗證，痛點引述用 `verify_quote`。
 - API Key 只從環境變數讀取（`radar/config.py`），不得寫入資料庫、日誌或 API 回應。
+- Agent API（`/api/agent/v1`）只能新增 GET，並使用 `serializers.py` 的白名單投影；不得回傳研究筆記、收藏、追蹤、工作區／驗證狀態、來源設定、錯誤訊息或原始 payload。新增工具時同步更新 `skills/radar-intelligence/scripts/radar_client.py` 的 `TOOLS`。
 - 對外請求一律經過 `SourceHttp`（User-Agent、Rate Limit、退避、用量統計）。
 
 ## 測試規範

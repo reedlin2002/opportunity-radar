@@ -1,6 +1,6 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, NotebookPen, Radar, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Download, NotebookPen, Radar, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
@@ -9,11 +9,18 @@ import { BookmarkButton, ConfidenceMeter, EmptyState, ErrorState, EvidenceTrace,
 import { Badge, Button, Field, IconButton, Input, Select, Textarea } from "@/components/ui";
 import { api, download } from "@/lib/api";
 import { formatDate, formatDateTime, formatPercent, formatShortDate } from "@/lib/format";
-import { ASSESSMENT_LABELS, CONFIDENCE_LABELS, EVIDENCE_KINDS, MATURITY_LABELS, TECH_KIND_LABELS, VALIDATION_STATUSES, VALUE_LABELS, WORKSPACE_STATUSES, methodLabel } from "@/lib/labels";
-import type { Note, OpportunityDetail } from "@/lib/types";
+import { ASSESSMENT_LABELS, CONFIDENCE_LABELS, EVIDENCE_KINDS, MATURITY_LABELS, SOURCE_LABELS, TECH_KIND_LABELS, VALIDATION_STATUSES, VALUE_LABELS, WORKSPACE_STATUSES, methodLabel } from "@/lib/labels";
+import type { Confidence, Note, OpportunityDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const NOT_ANALYZED = "尚未分析：目前以規則模式運作。啟用 AI Provider 後按「重新分析」，或在研究筆記補充。";
+
+const VERDICT: Record<Confidence, string> = {
+  insufficient: "證據不足：需求討論少於 2 則，先觀察或補充研究，不建議據此開發。",
+  low: "初步線索：需求證據有限，先驗證問題是否普遍，再投入開發。",
+  medium: "值得研究：多位使用者提出這個問題，仍需驗證付費意願與現有方案。",
+  high: "證據充分：多個來源持續提出這個問題，可以進入方案設計與驗證。",
+};
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -21,6 +28,89 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
       <h3 className="mb-1 text-[13px] font-semibold text-fg-2">{title}</h3>
       <div className="text-[13.5px] break-words">{children}</div>
     </div>
+  );
+}
+
+function daysBetween(a: string | null, b: string | null): number | null {
+  if (!a || !b) return null;
+  return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86400_000);
+}
+
+/** The first thing to read: what the evidence supports, how independent it is, and what to doubt. */
+function CoreConclusion({ o }: { o: OpportunityDetail }) {
+  const ev = o.evidence_summary;
+  const demand = o.evidence.filter((e) => e.kind === "demand");
+  const quote = demand.find((e) => e.quote) ?? demand[0];
+  const span = daysBetween(ev?.first_evidence_at ?? null, ev?.last_evidence_at ?? null);
+  const caveats: string[] = [];
+  if (ev && ev.demand_mentions >= 2 && span !== null && span <= 1) caveats.push("所有需求證據都在 1 天內出現，可能是同一場討論，而不是反覆出現的需求。");
+  if (ev && ev.independent_sources === 1 && ev.demand_mentions > 0) caveats.push(`需求證據只來自 ${SOURCE_LABELS[ev.demand_sources[0]] ?? ev.demand_sources[0]} 一個來源，可能只反映特定社群。`);
+  if (o.score_total !== null && o.score_total >= 55 && (o.evidence_confidence === "low" || o.evidence_confidence === "insufficient"))
+    caveats.push("分數偏高主要來自其他維度；需求證據偏少，請把它當作待驗證的線索。");
+  if (o.narrative_method.startsWith("llm")) caveats.push("問題敘述與 MVP 等欄位由 AI 依引用證據草擬，屬於推論，需要驗證。");
+  return (
+    <section aria-labelledby="core-conclusion" className="border-b border-border px-4 py-3 md:px-6">
+      <h2 id="core-conclusion" className="text-[12.5px] font-medium text-fg-2">核心結論</h2>
+      <p className="mt-1 flex items-start gap-2 text-[15px] leading-6 font-medium">
+        <ConfidenceMeter value={o.evidence_confidence} showLabel={false} />
+        <span>{VERDICT[o.evidence_confidence]}</span>
+      </p>
+      {ev ? (
+        <p className="tabular mt-1 text-[13px] text-fg-2">
+          需求證據 {ev.demand_mentions} 則，來自 {ev.independent_authors} 位獨立作者、{ev.independent_sources} 個來源
+          {ev.demand_sources.length ? `（${ev.demand_sources.map((s) => SOURCE_LABELS[s] ?? s).join("、")}）` : ""}
+          {ev.first_evidence_at ? `；證據期間 ${formatDate(ev.first_evidence_at)} 至 ${formatDate(ev.last_evidence_at)}` : ""}。
+        </p>
+      ) : null}
+      {quote ? (
+        <blockquote className="mt-2 max-w-4xl border-l-2 border-accent pl-3 text-[13.5px] break-words">
+          「{quote.quote ?? quote.signal.title}」
+          <span className="ml-1 inline-flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3">
+            <ExternalLink href={quote.signal.url}>{quote.signal.author ?? "原文"}</ExternalLink>
+            <SourceLabel sourceKey={quote.signal.source?.key} name={quote.signal.source?.name} />
+            <TimeAgo iso={quote.signal.published_at ?? quote.signal.fetched_at} />
+          </span>
+        </blockquote>
+      ) : null}
+      {caveats.length ? (
+        <ul className="mt-2 flex flex-col gap-1">
+          {caveats.map((c) => (
+            <li key={c} className="flex items-start gap-1.5 text-[13px] text-fg-2">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warning" aria-hidden />
+              <span>{c}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+/** Compact rule-based assessments: known values with their reason, unknown ones folded into one line. */
+function Assessments({ o }: { o: OpportunityDetail }) {
+  const entries = Object.entries(ASSESSMENT_LABELS).map(([key, label]) => [key, label, o.assessments[key]] as const).filter(([, , a]) => a);
+  const known = entries.filter(([, , a]) => a!.value !== "unknown");
+  const unknown = entries.filter(([, , a]) => a!.value === "unknown");
+  return (
+    <Section title="額外評估（規則推估）" id="assessments">
+      <dl className="divide-y divide-border rounded-md border border-border bg-surface">
+        {known.map(([key, label, a]) => (
+          <div key={key} className="px-3 py-2">
+            <dt className="flex items-center justify-between gap-2 text-[13px]">
+              <span>{label}</span>
+              <Badge tone={a!.value === "yes" || a!.value === "low" ? "success" : a!.value === "no" || a!.value === "high" ? "warning" : "neutral"}>{VALUE_LABELS[a!.value] ?? a!.value}</Badge>
+            </dt>
+            <dd className="mt-0.5 line-clamp-2 text-[12.5px] text-fg-2" title={a!.rationale}>{a!.rationale}</dd>
+          </div>
+        ))}
+        {unknown.length > 0 && (
+          <div className="px-3 py-2 text-[12.5px] text-fg-2">
+            <dt className="sr-only">未知</dt>
+            <dd>證據不足以判斷：{unknown.map(([, label]) => label).join("、")}</dd>
+          </div>
+        )}
+      </dl>
+    </Section>
   );
 }
 
@@ -131,6 +221,19 @@ export default function OpportunityDetailPage() {
   const ai = o.narrative_method.startsWith("llm");
   const groups = { demand: o.evidence.filter((e) => e.kind === "demand"), competition: o.evidence.filter((e) => e.kind === "competition"), feasibility: o.evidence.filter((e) => e.kind === "feasibility") };
   const evidenceById = new Map(o.evidence.map((e) => [e.signal.id, e]));
+  const demandRationale = o.score?.dimensions.find((d) => d.key === "demand_evidence")?.rationale;
+  const notAnalyzed = [
+    !o.differentiation && "差異化",
+    !o.business_model && "商業模式",
+    !o.mvp_scope.length && "MVP 範圍",
+  ].filter(Boolean) as string[];
+  const sectionLinks = [
+    ["ov-problem", "問題與需求"],
+    ["ov-solutions", "現有方案"],
+    ["ov-feasibility", "解法與可行性"],
+    ["ov-business", "商業與風險"],
+    ["assessments", "額外評估"],
+  ];
 
   return (
     <div>
@@ -173,16 +276,18 @@ export default function OpportunityDetailPage() {
         </div>
       </div>
 
+      <CoreConclusion o={o} />
+
       <div className="grid gap-px border-b border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         <div className="bg-surface px-4 py-3 md:px-6">
-          <p className="text-[12.5px] text-fg-2">機會分數</p>
-          <div className="mt-1"><ScoreBar score={o.score_total} /></div>
-          <p className="mt-1 text-[12px] text-fg-3">只代表研究優先順序，不代表商業成功機率</p>
-        </div>
-        <div className="bg-surface px-4 py-3">
           <p className="text-[12.5px] text-fg-2">證據可信度</p>
           <div className="mt-1"><ConfidenceMeter value={o.evidence_confidence} /></div>
-          <p className="mt-1 text-[12px] text-fg-3">維度覆蓋率 {formatPercent(o.score_coverage)}</p>
+          <p className="mt-1 line-clamp-2 text-[12px] text-fg-3" title={demandRationale}>{demandRationale ?? "尚未評分"}</p>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <p className="text-[12.5px] text-fg-2">機會分數</p>
+          <div className="mt-1"><ScoreBar score={o.score_total} /></div>
+          <p className="mt-1 text-[12px] text-fg-3">研究優先順序（維度覆蓋率 {formatPercent(o.score_coverage)}），不代表成功機率</p>
         </div>
         <div className="bg-surface px-4 py-3">
           <p className="text-[12.5px] text-fg-2">證據</p>
@@ -218,12 +323,26 @@ export default function OpportunityDetailPage() {
 
         <Tabs.Content value="overview" className="grid gap-6 xl:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-5 xl:col-span-2">
-            <Block title={`摘要${ai ? "（AI 草擬，附引用）" : "（規則產生）"}`}>{o.summary || "—"}</Block>
-            <Block title="問題">
-              <blockquote className="border-l-2 border-accent pl-3">{o.problem_statement || "—"}</blockquote>
-            </Block>
-            <Block title="目標使用者">{o.target_audience.length ? o.target_audience.join("、") : "未知（證據未明確指出受影響族群）"}</Block>
-            <Block title="市場需求">{o.market_demand || "—"}</Block>
+            <nav aria-label="概覽段落" className="flex flex-wrap gap-1">
+              {sectionLinks.map(([href, label]) => (
+                <a key={href} href={`#${href}`} className="inline-flex min-h-7 items-center rounded-sm border border-border px-2 text-[12.5px] text-fg-2 hover:bg-row-hover hover:text-fg pointer-coarse:min-h-11">
+                  {label}
+                </a>
+              ))}
+            </nav>
+            <section id="ov-problem" aria-labelledby="ov-problem-title" className="flex scroll-mt-4 flex-col gap-4">
+              <h2 id="ov-problem-title" className="text-[14px] font-semibold">問題與需求</h2>
+              <Block title="問題">
+                <blockquote className="border-l-2 border-accent pl-3">{o.problem_statement || "—"}</blockquote>
+              </Block>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Block title="目標使用者">{o.target_audience.length ? o.target_audience.join("、") : <span className="text-fg-2">未知（證據未明確指出受影響族群）</span>}</Block>
+                <Block title="市場需求">{o.market_demand || "—"}</Block>
+              </div>
+              <Block title={`摘要${ai ? "（AI 草擬，附引用）" : "（規則產生）"}`}>{o.summary || "—"}</Block>
+            </section>
+            <section id="ov-solutions" aria-labelledby="ov-solutions-title" className="flex scroll-mt-4 flex-col gap-4">
+            <h2 id="ov-solutions-title" className="sr-only">現有方案</h2>
             <Block title="現有方案與競品">
               {o.existing_solutions.length ? (
                 <ul className="flex flex-col gap-1">
@@ -239,7 +358,10 @@ export default function OpportunityDetailPage() {
                 <span className="text-fg-2">尚未在已蒐集的資料中找到相似方案；這不代表市場上沒有競品。</span>
               )}
             </Block>
-            <Block title="差異化">{o.differentiation ?? <span className="text-fg-2">{NOT_ANALYZED}</span>}</Block>
+            </section>
+            <section id="ov-feasibility" aria-labelledby="ov-feasibility-title" className="flex scroll-mt-4 flex-col gap-4">
+            <h2 id="ov-feasibility-title" className="text-[14px] font-semibold">解法與可行性</h2>
+            {o.differentiation ? <Block title="差異化">{o.differentiation}</Block> : null}
             <Block title="技術可行性">{o.technical_feasibility ?? "—"}</Block>
             <Block title="開源資源">
               {o.oss_resources.length ? (
@@ -257,33 +379,26 @@ export default function OpportunityDetailPage() {
               )}
             </Block>
             {o.suggested_technology.length > 0 && <Block title="建議技術方向">{o.suggested_technology.join("、")}</Block>}
-            <Block title="潛在商業模式">{o.business_model ?? <span className="text-fg-2">{NOT_ANALYZED}</span>}</Block>
-            <Block title="MVP 範圍（草案）">
-              {o.mvp_scope.length ? <ul className="list-disc pl-5">{o.mvp_scope.map((m) => <li key={m}>{m}</li>)}</ul> : <span className="text-fg-2">{NOT_ANALYZED}</span>}
-            </Block>
-            <Block title="風險">
-              {o.risks.length ? <ul className="list-disc pl-5">{o.risks.map((r) => <li key={r}>{r}</li>)}</ul> : "尚未識別風險。"}
-            </Block>
+            </section>
+            <details id="ov-business" open={!notAnalyzed.length || ai} className="group scroll-mt-4 rounded-md border border-border bg-surface">
+              <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-[14px] font-semibold">
+                <span>商業模式、MVP 與風險</span>
+                <span className="text-[12.5px] font-normal text-fg-3">{notAnalyzed.length ? `${notAnalyzed.join("、")}尚未分析` : "展開或收合"}</span>
+              </summary>
+              <div className="flex flex-col gap-4 border-t border-border px-3 py-3">
+                {notAnalyzed.length ? <p className="text-[13px] text-fg-2">{NOT_ANALYZED}</p> : null}
+                {o.business_model ? <Block title="潛在商業模式">{o.business_model}</Block> : null}
+                {o.mvp_scope.length ? (
+                  <Block title="MVP 範圍（草案）"><ul className="list-disc pl-5">{o.mvp_scope.map((m) => <li key={m}>{m}</li>)}</ul></Block>
+                ) : null}
+                <Block title="風險">
+                  {o.risks.length ? <ul className="list-disc pl-5">{o.risks.map((r) => <li key={r}>{r}</li>)}</ul> : "尚未識別風險。"}
+                </Block>
+              </div>
+            </details>
           </div>
           <aside className="flex min-w-0 flex-col gap-4">
-            <Section title="額外評估">
-              <dl className="divide-y divide-border rounded-md border border-border bg-surface">
-                {Object.entries(ASSESSMENT_LABELS).map(([key, label]) => {
-                  const a = o.assessments[key];
-                  if (!a) return null;
-                  return (
-                    <div key={key} className="px-3 py-2.5">
-                      <dt className="flex items-center justify-between gap-2 text-[13px]">
-                        <span>{label}</span>
-                        <Badge tone={a.value === "yes" || a.value === "low" ? "success" : a.value === "no" || a.value === "high" ? "warning" : "neutral"}>{VALUE_LABELS[a.value] ?? a.value}</Badge>
-                      </dt>
-                      <dd className="mt-1 text-[12.5px] text-fg-2">{a.rationale}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
-              <p className="mt-2 text-[12px] text-fg-3">以上為規則推估，請搭配研究筆記驗證。</p>
-            </Section>
+            <Assessments o={o} />
             {o.assessments.validation_steps?.items?.length ? (
               <Section title="驗證步驟（AI 草擬）">
                 <ol className="list-decimal pl-5 text-[13.5px]">{o.assessments.validation_steps.items.map((s) => <li key={s}>{s}</li>)}</ol>
