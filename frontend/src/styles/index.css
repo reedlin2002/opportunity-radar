@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-tc";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Semantic tokens. Components use these names only (see docs/DESIGN.md). */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --surface: #111820;
+  --elevated: #18212b;
+  --sunken: #0e141b;
+  --row-hover: #141c25;
+  --border: #263241;
+  --border-strong: #3a4a5d;
+  --text: #e6edf3;
+  --text-secondary: #8b98a8;
+  --text-tertiary: #8794a6;
+  --accent: #39d9b8;
+  --accent-strong: #5fe3c7;
+  --on-accent: #0b0f14;
+  --accent-soft: rgb(57 217 184 / 0.12);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --info: #7aa2f7;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px var(--border);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --sunken: #eef2f6;
+  --row-hover: #f0f3f7;
+  --border: #d5dce4;
+  --border-strong: #aeb9c6;
+  --text: #0d1722;
+  --text-secondary: #4a5869;
+  --text-tertiary: #536173;
+  --accent: #0b7d69;
+  --accent-strong: #08705e;
+  --on-accent: #ffffff;
+  --accent-soft: rgb(11 125 105 / 0.09);
+  --success: #137a4b;
+  --warning: #8a5a00;
+  --error: #c0362c;
+  --info: #2f5bd3;
+  --shadow-pop: 0 12px 32px rgb(13 23 34 / 0.14), 0 0 0 1px var(--border);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-sunken: var(--sunken);
+  --color-row-hover: var(--row-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --font-sans: "Inter Variable", "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  select {
+    background-color: var(--sunken);
+    color: var(--text);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scroll-area {
+    overscroll-behavior: contain;
+  }
+}
+
+/* Radar mark: slow scan, stopped for reduced motion. */
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.radar-sweep {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  animation: radar-sweep 8s linear infinite;
+}
+
+@keyframes new-signal {
+  from {
+    background-color: var(--accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.flash-new {
+  animation: new-signal 1.2s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .radar-sweep {
+    animation: none;
+  }
+}

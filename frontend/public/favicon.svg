@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .ink { stroke: #0D1722; } .dot { fill: #0D1722; } .sig { fill: #0B7D69; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #E6EDF3; } .dot { fill: #E6EDF3; } .sig { fill: #39D9B8; } }
+  </style>
+  <path class="ink" d="M26.65 8.54 A13 13 0 1 1 23.46 5.35" fill="none" stroke-width="2.8" stroke-linecap="round"/>
+  <circle class="ink" cx="16" cy="16" r="6.6" fill="none" stroke-width="2.6"/>
+  <line class="ink" x1="16" y1="16" x2="24.6" y2="7.4" stroke-width="2.6" stroke-linecap="round"/>
+  <circle class="sig" cx="23.3" cy="8.7" r="3.4"/>
+</svg>
